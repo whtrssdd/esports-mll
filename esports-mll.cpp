@@ -23,8 +23,6 @@ Pertandingan* createChild(int id, const string& timA, const string& timB, int sk
     return new Pertandingan{id, timA, timB, skorA, skorB, status, nullptr};
 }
 
-// --- Parent Operations ---
-
 Turnamen* findParent(const ListTurnamen& L, int id) {
     for (Turnamen* cur = L.head; cur != nullptr; cur = cur->next) {
         if (cur->id == id) return cur;
@@ -115,8 +113,6 @@ int countParents(const ListTurnamen& L) {
     for (const Turnamen* cur = L.head; cur; cur = cur->next) n++;
     return n;
 }
-
-// --- Child Operations ---
 
 Pertandingan* findChild(const Turnamen* parent, int childId) {
     if (!parent) return nullptr;
@@ -228,8 +224,6 @@ void findChildByTim(const ListTurnamen& L, const string& tim) {
     }
     if (!found) cout << "Tim \"" << tim << "\" tidak ditemukan.\n";
 }
-
-// --- Global Traversal & Cleanup ---
 
 void printAll(const ListTurnamen& L) {
     if (!L.head) {
