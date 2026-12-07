@@ -151,18 +151,23 @@ void runTests() {
     int pass = 0, fail = 0;
 
     check(!deleteFirstParent(T) && !deleteLastParent(T), "Delete pada list kosong", pass, fail);
+    check(!findParent(T, 99), "Cari parent tidak ditemukan", pass, fail);
 
     insertParent(T, createParent(1, "MPL S1", "MLBB", 500000000));
     insertParent(T, createParent(2, "VCT", "Valorant", 900000000));
     insertParent(T, createParent(3, "PMPL", "PUBGM", 300000000));
     insertParent(T, createParent(4, "TI", "Dota 2", 1200000000));
-    check(countParents(T) == 4, "Insert 4 parent", pass, fail);
+    check(countParents(T) == 4, "Insert 4 parent (min. 3)", pass, fail);
 
     Turnamen* p1 = findParent(T, 1);
+    Turnamen* p2 = findParent(T, 2);
     insertChild(p1, createChild(101, "RRQ", "EVOS", 2, 1, "Selesai"));
     insertChild(p1, createChild(102, "ONIC", "BTR", 0, 0, "Dijadwalkan"));
     insertChild(p1, createChild(103, "AE", "ECHO", 2, 0, "Selesai"));
     insertChild(p1, createChild(104, "GEEK", "DEWA", 1, 2, "Selesai"));
+    insertChild(p2, createChild(201, "Sentinels", "Fnatic", 1, 2, "Selesai"));
+    check(countChildren(p1) + countChildren(p2) == 5, "Insert 5 child (min. 5)", pass, fail);
+    check(!findChild(p1, 999), "Cari child tidak ditemukan", pass, fail);
 
     check(deleteFirstChild(p1) && p1->childHead->id == 102, "Delete First Child", pass, fail);
     check(deleteLastChild(p1) && !findChild(p1, 104), "Delete Last Child", pass, fail);
