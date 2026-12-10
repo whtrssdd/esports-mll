@@ -1,60 +1,100 @@
-#ifndef ESPORTS_MLL_H
-#define ESPORTS_MLL_H
+#ifndef MULTILIST_H_INCLUDED
+#define MULTILIST_H_INCLUDED
 
+#include <iostream>
 #include <string>
 using namespace std;
 
-struct Pertandingan {
+#define Nil NULL
+
+/* ---------- Definisi Tipe & Struktur ADT ---------- */
+typedef struct elemenTurnamen *address;
+typedef struct elemenPertandingan *addressAnak;
+
+struct infoTurnamen {
+    int id;
+    string nama;
+    string game;
+    long long prizePool;
+};
+
+struct infoPertandingan {
     int id;
     string timA;
     string timB;
     int skorA;
     int skorB;
     string status;
-    Pertandingan* next;
 };
 
-struct Turnamen {
-    int id;
-    string nama;
-    string game;
-    long long prizePool;
-    Pertandingan* childHead;
-    Turnamen* next;
+struct elemenPertandingan {
+    infoPertandingan info;
+    addressAnak next;
+    addressAnak prev;
 };
 
-struct ListTurnamen {
-    Turnamen* head;
+struct listPertandingan {
+    addressAnak first;
+    addressAnak last;
 };
 
-void createList(ListTurnamen& L);
-Turnamen* createParent(int id, const string& nama, const string& game, long long prizePool);
-Pertandingan* createChild(int id, const string& timA, const string& timB, int skorA, int skorB, const string& status);
+struct elemenTurnamen {
+    infoTurnamen info;
+    listPertandingan lanak;
+    address next;
+    address prev;
+};
 
-Turnamen* findParent(const ListTurnamen& L, int id);
-Turnamen* findParentByNama(const ListTurnamen& L, const string& nama);
-bool insertParent(ListTurnamen& L, Turnamen* p);
-bool deleteFirstParent(ListTurnamen& L);
-bool deleteLastParent(ListTurnamen& L);
-bool deleteAfterParent(ListTurnamen& L, Turnamen* prec);
-bool deleteParentById(ListTurnamen& L, int id);
-void deleteAllChildren(Pertandingan*& head);
-void printParent(const ListTurnamen& L);
-int countParents(const ListTurnamen& L);
+struct listTurnamen {
+    address first;
+    address last;
+};
 
-Pertandingan* findChild(const Turnamen* parent, int childId);
-bool insertChild(Turnamen* parent, Pertandingan* c);
-bool deleteFirstChild(Turnamen* parent);
-bool deleteLastChild(Turnamen* parent);
-bool deleteAfterChild(Turnamen* parent, Pertandingan* prec);
-bool deleteChildById(Turnamen* parent, int childId);
-bool updateSkor(Turnamen* parent, int childId, int skorA, int skorB, const string& status);
-int countChildren(const Turnamen* parent);
-void printChildLine(const Pertandingan* c);
-void printChild(const Turnamen* parent);
-void findChildByTim(const ListTurnamen& L, const string& tim);
+/* ---------- Pengecekan & Inisialisasi List ---------- */
+bool ListEmpty(listTurnamen L);
+bool ListEmptyAnak(listPertandingan L);
+void CreateList(listTurnamen &L);
+void CreateListAnak(listPertandingan &L);
 
-void printAll(const ListTurnamen& L);
-void freeAll(ListTurnamen& L);
+/* ---------- Manajemen Memori ---------- */
+address alokasi(infoTurnamen x);
+void dealokasi(address P);
+addressAnak alokasiAnak(infoPertandingan x);
+void dealokasiAnak(addressAnak P);
+
+/* ---------- Pencarian Elemen ---------- */
+address findElm(listTurnamen L, int id);
+addressAnak findElmAnak(listPertandingan L, int id);
+
+/* ---------- Penambahan Elemen Parent (Turnamen) ---------- */
+void insertFirst(listTurnamen &L, address P);
+void insertAfter(listTurnamen &L, address P, address Prec);
+void insertLast(listTurnamen &L, address P);
+
+/* ---------- Penambahan Elemen Child (Pertandingan) ---------- */
+void insertFirstAnak(listPertandingan &L, addressAnak P);
+void insertAfterAnak(listPertandingan &L, addressAnak P, addressAnak Prec);
+void insertLastAnak(listPertandingan &L, addressAnak P);
+
+/* ---------- Penghapusan Elemen Parent (Turnamen) ---------- */
+void delFirst(listTurnamen &L, address &P);
+void delLast(listTurnamen &L, address &P);
+void delAfter(listTurnamen &L, address &P, address Prec);
+void delP(listTurnamen &L, int id);
+
+/* ---------- Penghapusan Elemen Child (Pertandingan) ---------- */
+void delFirstAnak(listPertandingan &L, addressAnak &P);
+void delLastAnak(listPertandingan &L, addressAnak &P);
+void delAfterAnak(listPertandingan &L, addressAnak &P, addressAnak Prec);
+void delPAnak(listPertandingan &L, int id);
+
+/* ---------- Tampilan & Utilitas ---------- */
+void printParent(listTurnamen L);
+void printInfoAnak(listPertandingan L);
+void printInfo(listTurnamen L);
+int nbList(listTurnamen L);
+int nbListAnak(listPertandingan L);
+void delAllAnak(listPertandingan &L);
+void delAll(listTurnamen &L);
 
 #endif
