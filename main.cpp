@@ -1,55 +1,31 @@
 #include "multilist.h"
 
-/* ---------- Helper Input ---------- */
-int readInt(string prompt) {
-    int x;
-    cout << prompt;
-    while (!(cin >> x)) {
-        cin.clear();
-        cin.ignore(1000, '\n');
-        cout << "Input harus angka: ";
-    }
-    cin.ignore(1000, '\n');
-    return x;
-}
-
-long long readLL(string prompt) {
-    long long x;
-    cout << prompt;
-    while (!(cin >> x)) {
-        cin.clear();
-        cin.ignore(1000, '\n');
-        cout << "Input harus angka: ";
-    }
-    cin.ignore(1000, '\n');
-    return x;
-}
-
-string readLine(string prompt) {
-    string s;
-    cout << prompt;
-    getline(cin, s);
-    return s;
-}
-
 /* ---------- Menu Parent (Turnamen) ---------- */
 void menuTambahTurnamen(listTurnamen &L) {
-    int id = readInt("ID turnamen: ");
+    int id;
+    cout << "ID turnamen: ";
+    cin >> id;
     if (findElm(L, id) != Nil) {
         cout << "ID sudah digunakan." << endl;
         return;
     }
     infoTurnamen x;
     x.id = id;
-    x.nama = readLine("Nama turnamen: ");
-    x.game = readLine("Game: ");
-    x.prizePool = readLL("Prize pool (Rp): ");
+    cout << "Nama turnamen: ";
+    cin >> x.nama;
+    cout << "Game: ";
+    cin >> x.game;
+    cout << "Prize pool (Rp): ";
+    cin >> x.prizePool;
     insertLast(L, alokasi(x));
     cout << "Turnamen ditambahkan." << endl;
 }
 
 void menuCariTurnamen(listTurnamen L) {
-    address P = findElm(L, readInt("ID turnamen: "));
+    int id;
+    cout << "ID turnamen: ";
+    cin >> id;
+    address P = findElm(L, id);
     if (P == Nil) {
         cout << "Turnamen tidak ditemukan." << endl;
         return;
@@ -64,17 +40,24 @@ void menuHapusTurnamen(listTurnamen &L) {
         cout << "Daftar turnamen kosong." << endl;
         return;
     }
-    int mode = readInt("Hapus (1.First 2.Last 3.After 4.ID): ");
+    int mode;
+    cout << "Hapus (1.First 2.Last 3.After 4.ID): ";
+    cin >> mode;
     address P = Nil;
     if (mode == 1) {
         delFirst(L, P);
     } else if (mode == 2) {
         delLast(L, P);
     } else if (mode == 3) {
-        address Prec = findElm(L, readInt("ID sebelum: "));
+        int idPrec;
+        cout << "ID sebelum: ";
+        cin >> idPrec;
+        address Prec = findElm(L, idPrec);
         delAfter(L, P, Prec);
     } else if (mode == 4) {
-        int id = readInt("ID turnamen: ");
+        int id;
+        cout << "ID turnamen: ";
+        cin >> id;
         if (findElm(L, id) != Nil) {
             delP(L, id);
             cout << "Turnamen dihapus." << endl;
@@ -94,23 +77,34 @@ void menuHapusTurnamen(listTurnamen &L) {
 
 /* ---------- Menu Child (Pertandingan) ---------- */
 void menuTambahPertandingan(listTurnamen L) {
-    address induk = findElm(L, readInt("ID turnamen: "));
+    int idTurnamen;
+    cout << "ID turnamen: ";
+    cin >> idTurnamen;
+    address induk = findElm(L, idTurnamen);
     if (induk == Nil) {
         cout << "Turnamen tidak ditemukan." << endl;
         return;
     }
-    int id = readInt("ID pertandingan: ");
+    int id;
+    cout << "ID pertandingan: ";
+    cin >> id;
     if (findElmAnak(induk->lanak, id) != Nil) {
         cout << "ID pertandingan sudah ada." << endl;
         return;
     }
     infoPertandingan x;
     x.id = id;
-    x.timA = readLine("Tim A: ");
-    x.timB = readLine("Tim B: ");
-    x.skorA = readInt("Skor tim A: ");
-    x.skorB = readInt("Skor tim B: ");
-    int st = readInt("Status (1.Dijadwalkan 2.Berlangsung 3.Selesai): ");
+    cout << "Tim A: ";
+    cin >> x.timA;
+    cout << "Tim B: ";
+    cin >> x.timB;
+    cout << "Skor tim A: ";
+    cin >> x.skorA;
+    cout << "Skor tim B: ";
+    cin >> x.skorB;
+    int st;
+    cout << "Status (1.Dijadwalkan 2.Berlangsung 3.Selesai): ";
+    cin >> st;
     if (st == 2) {
         x.status = "Berlangsung";
     } else if (st == 3) {
@@ -123,12 +117,18 @@ void menuTambahPertandingan(listTurnamen L) {
 }
 
 void menuCariPertandingan(listTurnamen L) {
-    address induk = findElm(L, readInt("ID turnamen: "));
+    int idTurnamen;
+    cout << "ID turnamen: ";
+    cin >> idTurnamen;
+    address induk = findElm(L, idTurnamen);
     if (induk == Nil) {
         cout << "Turnamen tidak ditemukan." << endl;
         return;
     }
-    addressAnak Q = findElmAnak(induk->lanak, readInt("ID pertandingan: "));
+    int idMatch;
+    cout << "ID pertandingan: ";
+    cin >> idMatch;
+    addressAnak Q = findElmAnak(induk->lanak, idMatch);
     if (Q == Nil) {
         cout << "Pertandingan tidak ditemukan." << endl;
         return;
@@ -139,22 +139,32 @@ void menuCariPertandingan(listTurnamen L) {
 }
 
 void menuHapusPertandingan(listTurnamen L) {
-    address induk = findElm(L, readInt("ID turnamen: "));
+    int idTurnamen;
+    cout << "ID turnamen: ";
+    cin >> idTurnamen;
+    address induk = findElm(L, idTurnamen);
     if (induk == Nil || ListEmptyAnak(induk->lanak)) {
         cout << "Data tidak ditemukan atau pertandingan kosong." << endl;
         return;
     }
-    int mode = readInt("Hapus (1.First 2.Last 3.After 4.ID): ");
+    int mode;
+    cout << "Hapus (1.First 2.Last 3.After 4.ID): ";
+    cin >> mode;
     addressAnak Q = Nil;
     if (mode == 1) {
         delFirstAnak(induk->lanak, Q);
     } else if (mode == 2) {
         delLastAnak(induk->lanak, Q);
     } else if (mode == 3) {
-        addressAnak Prec = findElmAnak(induk->lanak, readInt("ID sebelum: "));
+        int idPrec;
+        cout << "ID sebelum: ";
+        cin >> idPrec;
+        addressAnak Prec = findElmAnak(induk->lanak, idPrec);
         delAfterAnak(induk->lanak, Q, Prec);
     } else if (mode == 4) {
-        int id = readInt("ID pertandingan: ");
+        int id;
+        cout << "ID pertandingan: ";
+        cin >> id;
         if (findElmAnak(induk->lanak, id) != Nil) {
             delPAnak(induk->lanak, id);
             cout << "Pertandingan dihapus." << endl;
@@ -189,15 +199,22 @@ void runTests() {
 
     check(ListEmpty(T) && findElm(T, 1) == Nil, "List kosong di awal", pass, fail);
 
-    infoTurnamen a = {1, "MPL S1", "MLBB", 500000000};
-    infoTurnamen b = {2, "VCT", "Valorant", 900000000};
-    infoTurnamen c = {3, "PMPL", "PUBGM", 300000000};
+    infoTurnamen a;
+    a.id = 1; a.nama = "MPL_S1"; a.game = "MLBB"; a.prizePool = 500000000;
+    infoTurnamen b;
+    b.id = 2; b.nama = "VCT"; b.game = "Valorant"; b.prizePool = 900000000;
+    infoTurnamen c;
+    c.id = 3; c.nama = "PMPL"; c.game = "PUBGM"; c.prizePool = 300000000;
+
     insertLast(T, alokasi(b));
     insertFirst(T, alokasi(a));
     insertAfter(T, alokasi(c), findElm(T, 2));
     check(nbList(T) == 3 && findElm(T, 99) == Nil, "Insert & cari 3 parent", pass, fail);
 
-    address t1 = findElm(T, 1), t2 = findElm(T, 2), t3 = findElm(T, 3);
+    address t1 = findElm(T, 1);
+    address t2 = findElm(T, 2);
+    address t3 = findElm(T, 3);
+
     infoPertandingan p;
     p.timA = "RRQ"; p.timB = "EVOS"; p.skorA = 2; p.skorB = 1; p.status = "Selesai";
     p.id = 102; insertLastAnak(t1->lanak, alokasiAnak(p));
@@ -233,19 +250,20 @@ int main() {
     CreateList(L);
     int pilihan;
     do {
-        cout << "\n=== ESPORTS TOURNAMENT MLL ===\n"
-             << "1. Tambah turnamen\n"
-             << "2. Tampilkan turnamen\n"
-             << "3. Cari turnamen\n"
-             << "4. Hapus turnamen\n"
-             << "5. Tambah pertandingan\n"
-             << "6. Cari pertandingan\n"
-             << "7. Tampilkan pertandingan turnamen\n"
-             << "8. Hapus pertandingan\n"
-             << "9. Tampilkan seluruh MLL\n"
-             << "10. Pengujian otomatis\n"
-             << "0. Keluar\n";
-        pilihan = readInt("Pilih: ");
+        cout << endl << "=== ESPORTS TOURNAMENT MLL ===" << endl
+             << "1. Tambah turnamen" << endl
+             << "2. Tampilkan turnamen" << endl
+             << "3. Cari turnamen" << endl
+             << "4. Hapus turnamen" << endl
+             << "5. Tambah pertandingan" << endl
+             << "6. Cari pertandingan" << endl
+             << "7. Tampilkan pertandingan turnamen" << endl
+             << "8. Hapus pertandingan" << endl
+             << "9. Tampilkan seluruh MLL" << endl
+             << "10. Pengujian otomatis" << endl
+             << "0. Keluar" << endl;
+        cout << "Pilih: ";
+        cin >> pilihan;
 
         switch (pilihan) {
             case 1:  menuTambahTurnamen(L); break;
@@ -255,7 +273,10 @@ int main() {
             case 5:  menuTambahPertandingan(L); break;
             case 6:  menuCariPertandingan(L); break;
             case 7: {
-                address P = findElm(L, readInt("ID turnamen: "));
+                int id;
+                cout << "ID turnamen: ";
+                cin >> id;
+                address P = findElm(L, id);
                 if (P == Nil) {
                     cout << "Turnamen tidak ditemukan." << endl;
                 } else {
