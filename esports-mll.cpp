@@ -1,245 +1,353 @@
-#include "esports_mll.h"
-#include <iostream>
+#include "multilist.h"
 
-static string formatRupiah(long long n) {
-    bool neg = n < 0;
-    if (neg) n = -n;
-    string s = to_string(n);
-    for (int i = (int)s.length() - 3; i > 0; i -= 3) {
-        s.insert(i, ".");
+/* ---------- Pengecekan & Inisialisasi List ---------- */
+bool ListEmpty(listTurnamen L) {
+    return L.first == Nil;
+}
+
+bool ListEmptyAnak(listPertandingan L) {
+    return L.first == Nil;
+}
+
+void CreateList(listTurnamen &L) {
+    L.first = Nil;
+    L.last = Nil;
+}
+
+void CreateListAnak(listPertandingan &L) {
+    L.first = Nil;
+    L.last = Nil;
+}
+
+/* ---------- Manajemen Memori ---------- */
+address alokasi(infoTurnamen x) {
+    address P = new elemenTurnamen;
+    P->info = x;
+    P->next = Nil;
+    P->prev = Nil;
+    CreateListAnak(P->lanak);
+    return P;
+}
+
+void dealokasi(address P) {
+    delete P;
+}
+
+addressAnak alokasiAnak(infoPertandingan x) {
+    addressAnak P = new elemenPertandingan;
+    P->info = x;
+    P->next = Nil;
+    P->prev = Nil;
+    return P;
+}
+
+void dealokasiAnak(addressAnak P) {
+    delete P;
+}
+
+/* ---------- Pencarian Elemen ---------- */
+address findElm(listTurnamen L, int id) {
+    address P = L.first;
+    while (P != Nil && P->info.id != id) {
+        P = P->next;
     }
-    return neg ? "-" + s : s;
+    return P;
 }
 
-void createList(ListTurnamen& L) {
-    L.head = nullptr;
-}
-
-Turnamen* createParent(int id, const string& nama, const string& game, long long prizePool) {
-    return new Turnamen{id, nama, game, prizePool, nullptr, nullptr};
-}
-
-Pertandingan* createChild(int id, const string& timA, const string& timB, int skorA, int skorB, const string& status) {
-    return new Pertandingan{id, timA, timB, skorA, skorB, status, nullptr};
-}
-
-Turnamen* findParent(const ListTurnamen& L, int id) {
-    for (Turnamen* cur = L.head; cur != nullptr; cur = cur->next) {
-        if (cur->id == id) return cur;
+addressAnak findElmAnak(listPertandingan L, int id) {
+    addressAnak P = L.first;
+    while (P != Nil && P->info.id != id) {
+        P = P->next;
     }
-    return nullptr;
+    return P;
 }
 
-Turnamen* findParentByNama(const ListTurnamen& L, const string& nama) {
-    for (Turnamen* cur = L.head; cur != nullptr; cur = cur->next) {
-        if (cur->nama == nama) return cur;
-    }
-    return nullptr;
-}
-
-bool insertParent(ListTurnamen& L, Turnamen* p) {
-    if (!p) return false;
-    if (findParent(L, p->id)) {
-        delete p;
-        return false;
-    }
-    Turnamen** cur = &L.head;
-    while (*cur) cur = &((*cur)->next);
-    *cur = p;
-    return true;
-}
-
-void deleteAllChildren(Pertandingan*& head) {
-    while (head) {
-        Pertandingan* tmp = head;
-        head = head->next;
-        delete tmp;
+/* ---------- Penambahan Elemen Parent (Turnamen) ---------- */
+void insertFirst(listTurnamen &L, address P) {
+    if (ListEmpty(L)) {
+        L.first = P;
+        L.last = P;
+    } else {
+        P->next = L.first;
+        L.first->prev = P;
+        L.first = P;
     }
 }
 
-bool deleteFirstParent(ListTurnamen& L) {
-    if (!L.head) return false;
-    Turnamen* del = L.head;
-    L.head = del->next;
-    deleteAllChildren(del->childHead);
-    delete del;
-    return true;
-}
-
-bool deleteLastParent(ListTurnamen& L) {
-    if (!L.head) return false;
-    Turnamen** cur = &L.head;
-    while ((*cur)->next) cur = &((*cur)->next);
-    deleteAllChildren((*cur)->childHead);
-    delete *cur;
-    *cur = nullptr;
-    return true;
-}
-
-bool deleteAfterParent(ListTurnamen& L, Turnamen* prec) {
-    if (!L.head || !prec || !prec->next) return false;
-    Turnamen* del = prec->next;
-    prec->next = del->next;
-    deleteAllChildren(del->childHead);
-    delete del;
-    return true;
-}
-
-bool deleteParentById(ListTurnamen& L, int id) {
-    Turnamen** cur = &L.head;
-    while (*cur && (*cur)->id != id) cur = &((*cur)->next);
-    if (!*cur) return false;
-    Turnamen* del = *cur;
-    *cur = del->next;
-    deleteAllChildren(del->childHead);
-    delete del;
-    return true;
-}
-
-void printParent(const ListTurnamen& L) {
-    if (!L.head) {
-        cout << "Daftar turnamen kosong.\n";
+void insertAfter(listTurnamen &L, address P, address Prec) {
+    if (Prec == Nil) {
         return;
     }
-    cout << "=== DAFTAR TURNAMEN ===\n";
-    for (const Turnamen* cur = L.head; cur; cur = cur->next) {
-        cout << "ID: " << cur->id << " | " << cur->nama
-             << " (" << cur->game << ") | Prize Pool: Rp " << formatRupiah(cur->prizePool) << "\n";
+    P->next = Prec->next;
+    P->prev = Prec;
+    if (Prec->next != Nil) {
+        Prec->next->prev = P;
+    } else {
+        L.last = P;
+    }
+    Prec->next = P;
+}
+
+void insertLast(listTurnamen &L, address P) {
+    if (ListEmpty(L)) {
+        L.first = P;
+        L.last = P;
+    } else {
+        P->prev = L.last;
+        L.last->next = P;
+        L.last = P;
     }
 }
 
-int countParents(const ListTurnamen& L) {
+/* ---------- Penambahan Elemen Child (Pertandingan) ---------- */
+void insertFirstAnak(listPertandingan &L, addressAnak P) {
+    if (ListEmptyAnak(L)) {
+        L.first = P;
+        L.last = P;
+    } else {
+        P->next = L.first;
+        L.first->prev = P;
+        L.first = P;
+    }
+}
+
+void insertAfterAnak(listPertandingan &L, addressAnak P, addressAnak Prec) {
+    if (Prec == Nil) {
+        return;
+    }
+    P->next = Prec->next;
+    P->prev = Prec;
+    if (Prec->next != Nil) {
+        Prec->next->prev = P;
+    } else {
+        L.last = P;
+    }
+    Prec->next = P;
+}
+
+void insertLastAnak(listPertandingan &L, addressAnak P) {
+    if (ListEmptyAnak(L)) {
+        L.first = P;
+        L.last = P;
+    } else {
+        P->prev = L.last;
+        L.last->next = P;
+        L.last = P;
+    }
+}
+
+/* ---------- Penghapusan Elemen Parent (Turnamen) ---------- */
+void delFirst(listTurnamen &L, address &P) {
+    if (ListEmpty(L)) {
+        P = Nil;
+        return;
+    }
+    P = L.first;
+    if (L.first == L.last) {
+        L.first = Nil;
+        L.last = Nil;
+    } else {
+        L.first = P->next;
+        L.first->prev = Nil;
+    }
+    P->next = Nil;
+    P->prev = Nil;
+}
+
+void delLast(listTurnamen &L, address &P) {
+    if (ListEmpty(L)) {
+        P = Nil;
+        return;
+    }
+    P = L.last;
+    if (L.first == L.last) {
+        L.first = Nil;
+        L.last = Nil;
+    } else {
+        L.last = P->prev;
+        L.last->next = Nil;
+    }
+    P->next = Nil;
+    P->prev = Nil;
+}
+
+void delAfter(listTurnamen &L, address &P, address Prec) {
+    if (Prec == Nil || Prec->next == Nil) {
+        P = Nil;
+        return;
+    }
+    P = Prec->next;
+    Prec->next = P->next;
+    if (P->next != Nil) {
+        P->next->prev = Prec;
+    } else {
+        L.last = Prec;
+    }
+    P->next = Nil;
+    P->prev = Nil;
+}
+
+void delP(listTurnamen &L, int id) {
+    address P = findElm(L, id);
+    if (P == Nil) {
+        return;
+    }
+    address hapus;
+    if (P == L.first) {
+        delFirst(L, hapus);
+    } else if (P == L.last) {
+        delLast(L, hapus);
+    } else {
+        delAfter(L, hapus, P->prev);
+    }
+    delAllAnak(hapus->lanak);
+    dealokasi(hapus);
+}
+
+/* ---------- Penghapusan Elemen Child (Pertandingan) ---------- */
+void delFirstAnak(listPertandingan &L, addressAnak &P) {
+    if (ListEmptyAnak(L)) {
+        P = Nil;
+        return;
+    }
+    P = L.first;
+    if (L.first == L.last) {
+        L.first = Nil;
+        L.last = Nil;
+    } else {
+        L.first = P->next;
+        L.first->prev = Nil;
+    }
+    P->next = Nil;
+    P->prev = Nil;
+}
+
+void delLastAnak(listPertandingan &L, addressAnak &P) {
+    if (ListEmptyAnak(L)) {
+        P = Nil;
+        return;
+    }
+    P = L.last;
+    if (L.first == L.last) {
+        L.first = Nil;
+        L.last = Nil;
+    } else {
+        L.last = P->prev;
+        L.last->next = Nil;
+    }
+    P->next = Nil;
+    P->prev = Nil;
+}
+
+void delAfterAnak(listPertandingan &L, addressAnak &P, addressAnak Prec) {
+    if (Prec == Nil || Prec->next == Nil) {
+        P = Nil;
+        return;
+    }
+    P = Prec->next;
+    Prec->next = P->next;
+    if (P->next != Nil) {
+        P->next->prev = Prec;
+    } else {
+        L.last = Prec;
+    }
+    P->next = Nil;
+    P->prev = Nil;
+}
+
+void delPAnak(listPertandingan &L, int id) {
+    addressAnak P = findElmAnak(L, id);
+    if (P == Nil) {
+        return;
+    }
+    addressAnak hapus;
+    if (P == L.first) {
+        delFirstAnak(L, hapus);
+    } else if (P == L.last) {
+        delLastAnak(L, hapus);
+    } else {
+        delAfterAnak(L, hapus, P->prev);
+    }
+    dealokasiAnak(hapus);
+}
+
+/* ---------- Tampilan & Utilitas ---------- */
+void printParent(listTurnamen L) {
+    if (ListEmpty(L)) {
+        cout << "Daftar turnamen kosong." << endl;
+        return;
+    }
+    address P = L.first;
+    while (P != Nil) {
+        cout << "ID: " << P->info.id
+             << " | Nama: " << P->info.nama
+             << " | Game: " << P->info.game
+             << " | Prize Pool: Rp " << P->info.prizePool << endl;
+        P = P->next;
+    }
+}
+
+void printInfoAnak(listPertandingan L) {
+    if (ListEmptyAnak(L)) {
+        cout << "    (belum ada pertandingan)" << endl;
+        return;
+    }
+    addressAnak Q = L.first;
+    while (Q != Nil) {
+        cout << "    [ID " << Q->info.id << "] " << Q->info.timA << " vs " << Q->info.timB
+             << " | Skor: " << Q->info.skorA << " - " << Q->info.skorB
+             << " | Status: " << Q->info.status << endl;
+        Q = Q->next;
+    }
+}
+
+void printInfo(listTurnamen L) {
+    if (ListEmpty(L)) {
+        cout << "Struktur kosong." << endl;
+        return;
+    }
+    address P = L.first;
+    while (P != Nil) {
+        cout << "[TURNAMEN] ID " << P->info.id << " - " << P->info.nama
+             << " (" << P->info.game << ", Rp " << P->info.prizePool << ")" << endl;
+        printInfoAnak(P->lanak);
+        P = P->next;
+    }
+}
+
+int nbList(listTurnamen L) {
     int n = 0;
-    for (const Turnamen* cur = L.head; cur; cur = cur->next) n++;
+    address P = L.first;
+    while (P != Nil) {
+        n++;
+        P = P->next;
+    }
     return n;
 }
 
-Pertandingan* findChild(const Turnamen* parent, int childId) {
-    if (!parent) return nullptr;
-    for (Pertandingan* cur = parent->childHead; cur; cur = cur->next) {
-        if (cur->id == childId) return cur;
-    }
-    return nullptr;
-}
-
-bool insertChild(Turnamen* parent, Pertandingan* c) {
-    if (!parent || !c) {
-        delete c;
-        return false;
-    }
-    if (findChild(parent, c->id)) {
-        delete c;
-        return false;
-    }
-    Pertandingan** cur = &parent->childHead;
-    while (*cur) cur = &((*cur)->next);
-    *cur = c;
-    return true;
-}
-
-bool deleteFirstChild(Turnamen* parent) {
-    if (!parent || !parent->childHead) return false;
-    Pertandingan* del = parent->childHead;
-    parent->childHead = del->next;
-    delete del;
-    return true;
-}
-
-bool deleteLastChild(Turnamen* parent) {
-    if (!parent || !parent->childHead) return false;
-    Pertandingan** cur = &parent->childHead;
-    while ((*cur)->next) cur = &((*cur)->next);
-    delete *cur;
-    *cur = nullptr;
-    return true;
-}
-
-bool deleteAfterChild(Turnamen* parent, Pertandingan* prec) {
-    if (!parent || !parent->childHead || !prec || !prec->next) return false;
-    Pertandingan* del = prec->next;
-    prec->next = del->next;
-    delete del;
-    return true;
-}
-
-bool deleteChildById(Turnamen* parent, int childId) {
-    if (!parent) return false;
-    Pertandingan** cur = &parent->childHead;
-    while (*cur && (*cur)->id != childId) cur = &((*cur)->next);
-    if (!*cur) return false;
-    Pertandingan* del = *cur;
-    *cur = del->next;
-    delete del;
-    return true;
-}
-
-bool updateSkor(Turnamen* parent, int childId, int skorA, int skorB, const string& status) {
-    Pertandingan* c = findChild(parent, childId);
-    if (!c) return false;
-    c->skorA = skorA;
-    c->skorB = skorB;
-    c->status = status;
-    return true;
-}
-
-int countChildren(const Turnamen* parent) {
-    if (!parent) return 0;
+int nbListAnak(listPertandingan L) {
     int n = 0;
-    for (const Pertandingan* cur = parent->childHead; cur; cur = cur->next) n++;
+    addressAnak Q = L.first;
+    while (Q != Nil) {
+        n++;
+        Q = Q->next;
+    }
     return n;
 }
 
-void printChildLine(const Pertandingan* c) {
-    cout << "    [ID " << c->id << "] " << c->timA << " vs " << c->timB
-         << " | Skor: " << c->skorA << " - " << c->skorB
-         << " | Status: " << c->status << "\n";
-}
-
-void printChild(const Turnamen* parent) {
-    if (!parent) {
-        cout << "Turnamen tidak ditemukan.\n";
-        return;
-    }
-    cout << "Pertandingan pada \"" << parent->nama << "\":\n";
-    if (!parent->childHead) {
-        cout << "    (belum ada pertandingan)\n";
-        return;
-    }
-    for (const Pertandingan* cur = parent->childHead; cur; cur = cur->next) {
-        printChildLine(cur);
+void delAllAnak(listPertandingan &L) {
+    addressAnak Q;
+    while (!ListEmptyAnak(L)) {
+        delFirstAnak(L, Q);
+        dealokasiAnak(Q);
     }
 }
 
-void findChildByTim(const ListTurnamen& L, const string& tim) {
-    bool found = false;
-    for (const Turnamen* p = L.head; p; p = p->next) {
-        for (const Pertandingan* c = p->childHead; c; c = c->next) {
-            if (c->timA == tim || c->timB == tim) {
-                if (!found) cout << "Hasil pencarian tim \"" << tim << "\":\n";
-                cout << "  Turnamen: " << p->nama << "\n";
-                printChildLine(c);
-                found = true;
-            }
-        }
+void delAll(listTurnamen &L) {
+    address P;
+    while (!ListEmpty(L)) {
+        delFirst(L, P);
+        delAllAnak(P->lanak);
+        dealokasi(P);
     }
-    if (!found) cout << "Tim \"" << tim << "\" tidak ditemukan.\n";
-}
-
-void printAll(const ListTurnamen& L) {
-    if (!L.head) {
-        cout << "Struktur MLL kosong.\n";
-        return;
-    }
-    for (const Turnamen* p = L.head; p; p = p->next) {
-        cout << "[PARENT] ID " << p->id << " - " << p->nama
-             << " (" << p->game << ", Rp " << formatRupiah(p->prizePool) << ")\n";
-        if (!p->childHead) cout << "    (belum ada pertandingan)\n";
-        else {
-            for (const Pertandingan* c = p->childHead; c; c = c->next) printChildLine(c);
-        }
-    }
-}
-
-void freeAll(ListTurnamen& L) {
-    while (L.head) deleteFirstParent(L);
 }
