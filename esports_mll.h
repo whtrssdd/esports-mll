@@ -15,7 +15,7 @@ struct infoTurnamen {
     int id;
     string nama;
     string game;
-    long long prizePool;
+    int prizePool;
 };
 
 struct infoPertandingan {
